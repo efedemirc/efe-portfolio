@@ -49,6 +49,8 @@ class ProjectApiTest {
         insert("Second", 0);
         insert("Third", 0);
         insert("First", -1);
+        // An update moves the row behind "Third" in the table, so only the id can restore the order.
+        jdbc.update("UPDATE project SET description = 'Changed' WHERE title = 'Second'");
 
         var response = mvc.get().uri("/api/projects").exchange();
 
