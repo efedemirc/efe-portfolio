@@ -28,6 +28,9 @@ export default function App() {
         <h1>{profile.fullName}</h1>
         <p className="headline">{profile.headline}</p>
         {profile.location && <p className="muted">{profile.location}</p>}
+        <a className="button" href="/api/cv.pdf">
+          Download CV (PDF)
+        </a>
       </header>
 
       <section>

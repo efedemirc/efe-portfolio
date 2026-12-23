@@ -5,7 +5,7 @@ the content lives in a database and is served by a REST API.
 
 **Stack:** Java 21, Spring Boot 4, PostgreSQL, Flyway, React, TypeScript, Vite, Docker, GitHub Actions
 
-> Work in progress. Planned next: a CV download generated as PDF on the server.
+> Work in progress. Planned next: visual polish and the deployment.
 
 ## Architecture
 
@@ -61,6 +61,16 @@ npm run build
 
 The backend tests need a running Docker: Testcontainers starts a temporary PostgreSQL and Flyway
 builds the schema in it, so the migrations are tested too. Your local database is not touched.
+
+## CV download
+
+`GET /api/cv.pdf` creates the CV from the same content the site shows, so both always match. The text
+can be selected and searched, the fonts are embedded. The last file is kept in memory and only
+created again after the content has changed.
+
+- [openhtmltopdf](https://github.com/openhtmltopdf/openhtmltopdf) (LGPL 2.1 or later, used unmodified)
+- [Source Sans 3](https://github.com/adobe-fonts/source-sans) (SIL Open Font License, see
+  `backend/src/main/resources/fonts/LICENSE.md`)
 
 ## Changing the content
 
