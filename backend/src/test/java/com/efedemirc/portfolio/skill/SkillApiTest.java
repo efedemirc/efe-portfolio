@@ -53,8 +53,8 @@ class SkillApiTest {
     }
 
     @Test
-    void isReadOnlyForVisitors() {
-        assertThat(mvc.post().uri("/api/skills")).hasStatus(HttpStatus.UNAUTHORIZED);
+    void isReadOnly() {
+        assertThat(mvc.post().uri("/api/skills")).hasStatus(HttpStatus.METHOD_NOT_ALLOWED);
     }
 
     private void insert(String name, int sortOrder) {

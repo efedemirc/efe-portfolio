@@ -23,7 +23,7 @@ The owner (Efe) uses this project to practice for interviews, so how work is spl
 
 - Efe writes feature code himself (CRUD endpoints, React components). When asked about
   these, give hints and review his code; do not hand over complete solutions unless he asks.
-- Claude may write infrastructure and harder parts (security/JWT, PDF generation,
+- Claude may write infrastructure and harder parts (PDF generation,
   Testcontainers, deployment), always on a separate branch with a pull request.
   Efe reviews every change before merging. Never push to `main` directly.
 - One feature per branch (`feature/<name>`), one pull request per feature.
@@ -51,5 +51,5 @@ The owner (Efe) uses this project to practice for interviews, so how work is spl
 ## Roadmap
 
 profile (done) → experience → projects → skills → contact section with links (no form) →
-admin panel with JWT login → CV PDF download → Testcontainers tests → deployment →
+CV PDF download → Testcontainers tests → deployment →
 optional LLM chatbot (key only in the backend)
