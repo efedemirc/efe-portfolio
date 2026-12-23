@@ -9,11 +9,11 @@ the content lives in a database, a REST API serves it, and the CV is created as 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/site-dark.png" />
-  <img src="docs/images/site-light.png" width="640" alt="The site on a desktop screen: name, summary, CV button and the start of the timeline" />
+  <img src="docs/images/site-light.png" width="600" alt="The site on a desktop screen: name, summary, CV button and the start of the timeline" />
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.png" />
-  <img src="docs/images/phone-light.png" width="208" alt="The site on a phone" />
+  <img src="docs/images/phone-light.png" width="195" alt="The site on a phone" />
 </picture>
 
 ## Architecture
