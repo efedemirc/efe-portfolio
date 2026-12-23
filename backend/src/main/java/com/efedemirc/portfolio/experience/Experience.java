@@ -1,5 +1,6 @@
 package com.efedemirc.portfolio.experience;
 
+import com.efedemirc.portfolio.common.TextLines;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -38,6 +39,19 @@ public class Experience {
 
     protected Experience() {
         // required by JPA
+    }
+
+    Experience(ExperienceRequest request) {
+        update(request);
+    }
+
+    final void update(ExperienceRequest request) {
+        companyName = request.companyName();
+        jobTitle = request.jobTitle();
+        location = request.location();
+        startDate = request.startDate();
+        endDate = request.endDate();
+        jobDescription = TextLines.fromList(request.highlights());
     }
 
     public Long getId() {
