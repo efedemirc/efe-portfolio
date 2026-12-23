@@ -14,7 +14,11 @@ export default function SkillsSection() {
       {state.status === 'error' ? (
         <p className="muted">Skills could not be loaded.</p>
       ) : (
-        state.data.map((category) => <Category key={category.id} category={category} />)
+        <div>
+          {state.data.map((category) => (
+            <Category key={category.id} category={category} />
+          ))}
+        </div>
       )}
     </section>
   )
@@ -26,7 +30,7 @@ function Category({ category }: { category: SkillCategory }) {
   return (
     <div className="skill-category">
       <h3 id={headingId}>{category.name}</h3>
-      <ul className="tags" aria-labelledby={headingId}>
+      <ul className="tags" role="list" aria-labelledby={headingId}>
         {category.skills.map((skill) => (
           <li key={skill}>{skill}</li>
         ))}

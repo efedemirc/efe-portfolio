@@ -1,10 +1,8 @@
-import { fetchExperience, type Experience } from '../api/experience'
-import { useApi } from '../hooks/useApi'
-import { formatMonthYear } from '../utils/dates'
+import type { Experience } from '../api/experience'
+import type { ApiState } from '../hooks/useApi'
+import { formatPeriod } from '../utils/dates'
 
-export default function ExperienceSection() {
-  const state = useApi(fetchExperience)
-
+export default function ExperienceSection({ state }: { state: ApiState<Experience[]> }) {
   if (state.status === 'loading' || (state.status === 'ready' && state.data.length === 0)) {
     return null
   }
@@ -15,7 +13,9 @@ export default function ExperienceSection() {
       {state.status === 'error' ? (
         <p className="muted">Experience could not be loaded.</p>
       ) : (
-        state.data.map((job) => <Job key={job.id} job={job} />)
+        <div>
+          {state.data.map((job) => <Job key={job.id} job={job} />)}
+        </div>
       )}
     </section>
   )
@@ -26,9 +26,7 @@ function Job({ job }: { job: Experience }) {
     <article className="entry">
       <div className="entry-header">
         <h3>{job.jobTitle}</h3>
-        <p className="muted">
-          {formatMonthYear(job.startDate)} - {job.endDate ? formatMonthYear(job.endDate) : 'Present'}
-        </p>
+        <p className="muted">{formatPeriod(job.startDate, job.endDate)}</p>
       </div>
       <p className="muted">
         {job.companyName}

@@ -10,18 +10,19 @@ export default function ContactSection({ profile }: { profile: Profile }) {
   return (
     <section aria-labelledby="contact-heading">
       <h2 id="contact-heading">Contact</h2>
-      {/* The address is written out because a mailto link does nothing without a mail app. */}
-      {email && (
-        <p className="contact-email">
-          <a href={`mailto:${email}`}>{email}</a>
-        </p>
-      )}
-      {(githubUrl || linkedinUrl) && (
-        <dl className="facts">
-          {githubUrl && <ProfileLink label="GitHub" url={githubUrl} />}
-          {linkedinUrl && <ProfileLink label="LinkedIn" url={linkedinUrl} />}
-        </dl>
-      )}
+      <dl className="facts">
+        {/* The address is written out because a mailto link does nothing without a mail app. */}
+        {email && (
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${email}`}>{email}</a>
+            </dd>
+          </div>
+        )}
+        {githubUrl && <ProfileLink label="GitHub" url={githubUrl} />}
+        {linkedinUrl && <ProfileLink label="LinkedIn" url={linkedinUrl} />}
+      </dl>
     </section>
   )
 }

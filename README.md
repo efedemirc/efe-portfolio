@@ -5,7 +5,7 @@ the content lives in a database and is served by a REST API.
 
 **Stack:** Java 21, Spring Boot 4, PostgreSQL, Flyway, React, TypeScript, Vite, Docker, GitHub Actions
 
-> Work in progress. Planned next: visual polish and the deployment.
+> Work in progress. Planned next: the deployment.
 
 ## Architecture
 

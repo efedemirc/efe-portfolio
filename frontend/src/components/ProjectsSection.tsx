@@ -14,7 +14,9 @@ export default function ProjectsSection() {
       {state.status === 'error' ? (
         <p className="muted">Projects could not be loaded.</p>
       ) : (
-        state.data.map((project) => <ProjectEntry key={project.id} project={project} />)
+        <div>
+          {state.data.map((project) => <ProjectEntry key={project.id} project={project} />)}
+        </div>
       )}
     </section>
   )
@@ -25,7 +27,7 @@ function ProjectEntry({ project }: { project: Project }) {
     <article className="entry">
       <h3>{project.title}</h3>
       <p className="project-description">{project.description}</p>
-      <ul className="tags" aria-label="Technologies">
+      <ul className="tags" role="list" aria-label="Technologies">
         {project.technologies.map((technology) => (
           <li key={technology}>{technology}</li>
         ))}
@@ -35,9 +37,9 @@ function ProjectEntry({ project }: { project: Project }) {
           href={project.githubUrl}
           target="_blank"
           rel="noreferrer"
-          aria-label={`${project.title} on GitHub`}
+          aria-label={`View on GitHub: ${project.title}`}
         >
-          GitHub
+          View on GitHub
         </a>
       )}
     </article>

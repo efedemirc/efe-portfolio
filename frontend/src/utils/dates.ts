@@ -9,3 +9,8 @@ const monthYear = new Intl.DateTimeFormat('en-US', {
 export function formatMonthYear(isoDate: string): string {
   return monthYear.format(new Date(isoDate))
 }
+
+/** No end date means that it is still going on. */
+export function formatPeriod(startDate: string, endDate: string | null): string {
+  return `${formatMonthYear(startDate)} - ${endDate ? formatMonthYear(endDate) : 'Present'}`
+}
