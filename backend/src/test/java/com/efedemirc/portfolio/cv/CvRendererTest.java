@@ -57,7 +57,7 @@ class CvRendererTest {
 
     @Test
     void linksCanBeClicked() throws IOException {
-        var project = new ProjectResponse(1L, "Project", "Text", List.of("Java"), "https://github.com/example/p?a=1&b=2");
+        var project = new ProjectResponse(1L, "Project", "Text", List.of("Java"), "https://github.com/example/p?a=1&b=2", 2026);
         try (var pdf = render(content(PROFILE, List.of(), List.of(project), List.of()))) {
             var targets = new ArrayList<String>();
             for (var annotation : pdf.getPage(0).getAnnotations()) {
@@ -112,7 +112,7 @@ class CvRendererTest {
     void printsEducationAndLanguagesAroundProjectsAndSkills() throws IOException {
         var degree = new EducationResponse(1L, "M.Sc.", "School", null, LocalDate.of(2026, 9, 1), null);
         try (var pdf = render(new CvContent(MINIMAL, List.of(CURRENT_JOB), List.of(degree),
-                List.of(new ProjectResponse(1L, "Project", "Text", List.of("Java"), null)),
+                List.of(new ProjectResponse(1L, "Project", "Text", List.of("Java"), null, 2026)),
                 List.of(new SkillCategoryResponse(1L, "Backend", List.of("Java"))),
                 List.of(new LanguageResponse(1L, "Turkish", "Native"), new LanguageResponse(2L, "English", "C1"))))) {
             assertThat(text(pdf)).containsSubsequence("Experience", "Education", "M.Sc.",

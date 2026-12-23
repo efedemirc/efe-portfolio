@@ -1,11 +1,9 @@
 import { fetchEducation } from './api/education'
 import { fetchExperience } from './api/experience'
 import { fetchProfile } from './api/profile'
+import { fetchProjects } from './api/projects'
 import ContactSection from './components/ContactSection'
-import EducationSection from './components/EducationSection'
-import ExperienceSection from './components/ExperienceSection'
 import LanguagesSection from './components/LanguagesSection'
-import ProjectsSection from './components/ProjectsSection'
 import SkillsSection from './components/SkillsSection'
 import Timeline from './components/Timeline'
 import { useApi } from './hooks/useApi'
@@ -14,9 +12,10 @@ export default function App() {
   const state = useApi(fetchProfile)
   const experience = useApi(fetchExperience)
   const education = useApi(fetchEducation)
+  const projects = useApi(fetchProjects)
 
-  // The timeline stands above the sections. Waiting for its data keeps them from jumping down later.
-  if ([state, experience, education].some(({ status }) => status === 'loading')) {
+  // The timeline stands above the other sections. Waiting for its data keeps them from jumping down.
+  if ([state, experience, education, projects].some(({ status }) => status === 'loading')) {
     return <main className="page centered">Loading…</main>
   }
 
@@ -40,15 +39,10 @@ export default function App() {
         <a className="button" href="/api/cv.pdf">
           Download CV (PDF)
         </a>
-        {experience.status === 'ready' && education.status === 'ready' && (
-          <Timeline jobs={experience.data} education={education.data} />
-        )}
       </header>
 
       <main>
-        <ExperienceSection state={experience} />
-        <EducationSection state={education} />
-        <ProjectsSection />
+        <Timeline experience={experience} education={education} projects={projects} />
         <SkillsSection />
         <LanguagesSection />
         <ContactSection profile={profile} />
