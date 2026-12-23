@@ -21,11 +21,16 @@ services:
       DB_URL: jdbc:postgresql://db:5432/portfolio
       DB_USER: ${DB_USER:-portfolio}
       DB_PASSWORD: ${DB_PASSWORD:-portfolio}
+      # Empty values reach the backend, which then explains what is missing
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      FORWARD_HEADERS_STRATEGY: native # nginx sets the real client address
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080" # this machine only, visitors go through nginx
 
   frontend:
     build: ./frontend
