@@ -1,27 +1,10 @@
-import { useEffect, useState } from 'react'
-import { fetchProfile, type Profile } from './api/profile'
+import { fetchProfile } from './api/profile'
 import ExperienceSection from './components/ExperienceSection'
-
-type State =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; profile: Profile }
+import ProjectsSection from './components/ProjectsSection'
+import { useApi } from './hooks/useApi'
 
 export default function App() {
-  const [state, setState] = useState<State>({ status: 'loading' })
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetchProfile(controller.signal)
-      .then((profile) => setState({ status: 'ready', profile }))
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          console.error(error)
-          setState({ status: 'error' })
-        }
-      })
-    return () => controller.abort()
-  }, [])
+  const state = useApi(fetchProfile)
 
   if (state.status === 'loading') {
     return <main className="page centered">Loading…</main>
@@ -35,7 +18,7 @@ export default function App() {
     )
   }
 
-  const { profile } = state
+  const profile = state.data
 
   return (
     <main className="page">
@@ -51,6 +34,8 @@ export default function App() {
       </section>
 
       <ExperienceSection />
+
+      <ProjectsSection />
 
       <nav className="links" aria-label="Contact and profiles">
         {profile.email && <a href={`mailto:${profile.email}`}>Email</a>}
