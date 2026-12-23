@@ -96,6 +96,21 @@ builds the schema in it, so the migrations are tested too. Your local database i
 - After five failed logins, an address has to wait up to 15 minutes. `X-Forwarded-For` only counts
   when nginx has set it.
 
+## Editing the content
+
+Visitors only read. These requests need the admin login and a CSRF token:
+
+| Request | Effect |
+| --- | --- |
+| `PUT /api/admin/profile` | Replace the profile |
+| `POST /api/admin/{experience,projects,skills}` | Add an item |
+| `PUT /api/admin/{experience,projects,skills}/{id}` | Replace an item |
+| `DELETE /api/admin/{experience,projects,skills}/{id}` | Delete an item for good |
+| `PUT /api/admin/{projects,skills}/order` | Save the order, body `{"ids": [3, 1, 2]}` |
+
+Invalid values are answered with status 400 and a message for each field. A request that cannot be
+read at all, for example because of broken JSON, gets a 400 without field messages.
+
 ## Secrets
 
 No secret is ever committed. All credentials are read from environment variables;

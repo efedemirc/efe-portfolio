@@ -1,5 +1,6 @@
 package com.efedemirc.portfolio.project;
 
+import com.efedemirc.portfolio.common.TextLines;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -35,6 +36,22 @@ public class Project {
 
     protected Project() {
         // required by JPA
+    }
+
+    Project(ProjectRequest request, int sortOrder) {
+        update(request);
+        this.sortOrder = sortOrder;
+    }
+
+    final void update(ProjectRequest request) {
+        title = request.title();
+        description = request.description();
+        technologies = TextLines.fromList(request.technologies());
+        githubUrl = request.githubUrl();
+    }
+
+    void moveTo(int sortOrder) {
+        this.sortOrder = sortOrder;
     }
 
     public Long getId() {

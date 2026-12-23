@@ -39,6 +39,16 @@ public class Profile {
         // required by JPA
     }
 
+    void update(ProfileRequest request) {
+        fullName = request.fullName();
+        headline = request.headline();
+        summary = request.summary();
+        location = request.location();
+        email = request.email();
+        githubUrl = request.githubUrl();
+        linkedinUrl = request.linkedinUrl();
+    }
+
     public Long getId() {
         return id;
     }
