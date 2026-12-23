@@ -46,6 +46,13 @@ class CvApiTest {
                 "Efe Demir Civelek", "Software Engineering", "Solutiance AG", "Dysarthria Detection from Speech", "Spring Boot, Hibernate/JPA");
     }
 
+    /** The renderer prints "#" for a character that the font does not have. Adapt this if the content needs a real "#". */
+    @Test
+    void theFontHasEveryPublishedCharacter() throws IOException {
+        assertThat(text(mvc.get().uri("/api/cv.pdf").exchange().getResponse().getContentAsByteArray()))
+                .doesNotContain("#");
+    }
+
     @Test
     void thePublishedContentFitsOnOnePage() throws IOException {
         byte[] pdf = mvc.get().uri("/api/cv.pdf").exchange().getResponse().getContentAsByteArray();

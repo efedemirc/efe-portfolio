@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.logging.Level;
 import org.apache.fontbox.ttf.TTFParser;
 import org.apache.fontbox.ttf.TrueTypeFont;
 import org.apache.pdfbox.io.RandomAccessReadBuffer;
@@ -28,7 +29,8 @@ class CvRenderer {
     private final String css = new String(read("cv/cv.css"), StandardCharsets.UTF_8);
 
     CvRenderer() {
-        XRLog.setLoggingEnabled(false); // it reports every step; real problems are thrown as exceptions
+        // It reports every step, only the problems are interesting
+        XRLog.listRegisteredLoggers().forEach(logger -> XRLog.setLevel(logger, Level.WARNING));
     }
 
     byte[] render(CvContent content) {

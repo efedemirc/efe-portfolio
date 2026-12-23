@@ -13,6 +13,8 @@ import java.util.Collections;
 import java.util.List;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureElement;
+import org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureNode;
 import org.apache.pdfbox.pdmodel.interactive.action.PDActionURI;
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -34,7 +36,7 @@ class CvRendererTest {
     void keepsSpecialCharactersReadableAndSelectable() throws IOException {
         try (var pdf = render(new CvContent(PROFILE, List.of(), List.of(), List.of()))) {
             assertThat(text(pdf)).contains("Şule Işık Öğüç", "C++ & <Java> \"Dev\"", "ğüşıöç ĞÜŞİÖÇ äöüß é, Software, office, fitting, flow",
-                    "Potsdam, Germany | me@example.com | github.com/example | linkedin.com/in/example");
+                    "Potsdam, Germany | me@example.com", "github.com/example | linkedin.com/in/example");
         }
     }
 
@@ -80,6 +82,8 @@ class CvRendererTest {
             assertThat(pdf.getDocumentInformation().getTitle()).isEqualTo("Şule Işık Öğüç - CV");
             assertThat(pdf.getDocumentCatalog().getLanguage()).isEqualTo("en");
             assertThat(pdf.getDocumentCatalog().getMarkInfo().isMarked()).isTrue();
+            assertThat(linkNames(pdf.getDocumentCatalog().getStructureTreeRoot()))
+                    .containsExactly("me@example.com", "github.com/example", "linkedin.com/in/example");
         }
     }
 
@@ -118,6 +122,39 @@ class CvRendererTest {
             }.getText(pdf);
             assertThat(Collections.max(positions)).isLessThan(pdf.getPage(0).getMediaBox().getWidth());
         }
+    }
+
+    @Test
+    void keepsAJobTogetherAtTheEndOfAPage() throws IOException {
+        var job = new ExperienceResponse(1L, "Company", "Job starts", null, LocalDate.of(2026, 5, 1), null,
+                List.of("a", "b", "c", "Job ends"));
+        try (var pdf = render(new CvContent(MINIMAL, Collections.nCopies(20, job), List.of(), List.of()))) {
+            var firstPage = new PDFTextStripper();
+            firstPage.setEndPage(1);
+            assertThat(pdf.getNumberOfPages()).isGreaterThan(1);
+            assertThat(firstPage.getText(pdf).strip()).endsWith("Job ends");
+        }
+    }
+
+    @Test
+    void ignoresCharactersThatXmlDoesNotAllow() throws IOException {
+        var profile = new ProfileResponse("A\u0001\uFFFF", "B", "C\n\uD83D", null, null, null, null);
+        try (var pdf = render(new CvContent(profile, List.of(), List.of(), List.of()))) {
+            assertThat(text(pdf).lines().map(String::strip).filter(line -> !line.isEmpty())).containsExactly("A", "B", "C");
+        }
+    }
+
+    private static List<String> linkNames(PDStructureNode node) {
+        var names = new ArrayList<String>();
+        for (Object child : node.getKids()) {
+            if (child instanceof PDStructureElement element) {
+                if (element.getStructureType().equals("Link")) {
+                    names.add(element.getAlternateDescription());
+                }
+                names.addAll(linkNames(element));
+            }
+        }
+        return names;
     }
 
     private PDDocument render(CvContent content) throws IOException {

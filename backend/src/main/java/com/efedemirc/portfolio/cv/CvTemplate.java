@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.web.util.HtmlUtils;
@@ -17,6 +18,10 @@ final class CvTemplate {
 
     // Same format as on the site, whatever the language of the server is
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
+
+    // One such character would make the whole CV fail
+    private static final Pattern NOT_ALLOWED_IN_XML =
+            Pattern.compile("[^\\t\\n\\r\\x{20}-\\x{D7FF}\\x{E000}-\\x{FFFD}\\x{10000}-\\x{10FFFF}]");
 
     private CvTemplate() {
     }
@@ -36,25 +41,24 @@ final class CvTemplate {
                 <body>
                 <h1>%s</h1>
                 <p class="headline">%s</p>
-                <p class="contact">%s</p>
+                <div class="contact">%s%s</div>
                 <p>%s</p>
                 %s%s%s</body>
                 </html>
                 """.formatted(title, title, text(profile.fullName()), css,
-                text(profile.fullName()), text(profile.headline()), contact(profile), text(profile.summary()),
+                text(profile.fullName()), text(profile.headline()), contactLine(
+                        profile.location() == null ? "" : "<span>" + text(profile.location()) + "</span>",
+                        profile.email() == null ? "" : link("mailto:" + profile.email(), profile.email())),
+                contactLine(link(profile.githubUrl()), link(profile.linkedinUrl())),
+                text(profile.summary()),
                 section("Experience", content.experience(), CvTemplate::job),
                 section("Projects", content.projects(), CvTemplate::project),
                 section("Skills", content.skills(), CvTemplate::skills));
     }
 
-    private static String contact(ProfileResponse profile) {
-        return Stream.of(
-                        profile.location() == null ? "" : "<span>" + text(profile.location()) + "</span>",
-                        profile.email() == null ? "" : link("mailto:" + profile.email(), profile.email()),
-                        link(profile.githubUrl()),
-                        link(profile.linkedinUrl()))
-                .filter(part -> !part.isEmpty())
-                .collect(Collectors.joining("<span> | </span>"));
+    private static String contactLine(String... parts) {
+        String line = Stream.of(parts).filter(part -> !part.isEmpty()).collect(Collectors.joining("<span> | </span>"));
+        return line.isEmpty() ? "" : "<p>" + line + "</p>";
     }
 
     private static <T> String section(String heading, List<T> items, Function<T, String> toXhtml) {
@@ -97,12 +101,13 @@ final class CvTemplate {
         return url == null ? "" : link(url, url.replaceFirst("^https?://(www\\.)?", "").replaceFirst("/$", ""));
     }
 
+    /** The renderer uses the title as the name of the link for screen readers. */
     private static String link(String url, String label) {
-        return "<a href=\"" + text(url) + "\">" + text(label) + "</a>";
+        return "<a href=\"" + text(url) + "\" title=\"" + text(label) + "\">" + text(label) + "</a>";
     }
 
     private static String text(String value) {
         // With UTF-8, only the characters with a meaning in XML are escaped
-        return HtmlUtils.htmlEscape(value, "UTF-8");
+        return HtmlUtils.htmlEscape(NOT_ALLOWED_IN_XML.matcher(value).replaceAll(""), "UTF-8");
     }
 }
