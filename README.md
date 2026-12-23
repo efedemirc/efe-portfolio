@@ -27,9 +27,9 @@ cp .env.example .env   # then edit the values
 docker compose up --build
 ```
 
-- Website: http://localhost:3000
-- API: http://localhost:8080/api/profile and http://localhost:8080/api/experience
-- Health check: http://localhost:8080/actuator/health
+- Website: 
+- API: 
+- Health check: 
 
 ## Develop locally
 
