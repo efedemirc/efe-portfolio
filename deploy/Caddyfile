@@ -1,12 +1,10 @@
 {
 	admin off
 
-	# Requests are not logged. Errors are, but without the address and browser of the visitor.
+	# Nothing about requests is logged, not even failed ones, because the messages can contain the
+	# address of the visitor. Certificates and the start of the server are still logged.
 	log default {
-		format filter {
-			request delete
-			wrap json
-		}
+		exclude http.log.error http.handlers
 	}
 }
 

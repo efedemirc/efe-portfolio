@@ -22,7 +22,6 @@ browser ──> nginx (React build) ──/api──> Spring Boot ──> Postgr
 Requires Docker.
 
 ```powershell
-Copy-Item .env.example .env   # then edit the values
 docker compose up --build
 ```
 

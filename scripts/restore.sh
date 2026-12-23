@@ -15,16 +15,20 @@ if ! gzip -dc "$file" | grep "PostgreSQL database dump complete" >/dev/null; the
 fi
 
 compose up -d --wait db
-echo "Current state saved to $(./scripts/backup.sh before-restore)"
+saved=$(./scripts/backup.sh before-restore) # stops here if this fails
+echo "Current state saved to $saved"
 
 trap 'compose up -d --wait' EXIT # start the site again, also after an error
 compose stop backend
-# One transaction: either everything is replaced or nothing. Dropping the schema also removes tables
-# that are newer than the backup, Flyway creates them again when the backend starts.
+# One transaction: either everything is replaced or nothing. COMMIT is only sent after the whole file,
+# so an interruption changes nothing (psql --single-transaction would commit the part it got).
+# Dropping the schema also removes tables that are newer than the backup, Flyway creates them again
+# when the backend starts.
 {
+  echo 'BEGIN;'
   echo 'DROP SCHEMA public CASCADE;'
   echo 'CREATE SCHEMA public AUTHORIZATION pg_database_owner;'
   echo 'GRANT USAGE ON SCHEMA public TO PUBLIC;'
-  gzip -dc "$file"
-} | compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 --single-transaction -U "$POSTGRES_USER" -d "$POSTGRES_DB"' >/dev/null
+  gzip -dc "$file" && echo 'COMMIT;'
+} | compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' >/dev/null
 echo "Restored $file"
