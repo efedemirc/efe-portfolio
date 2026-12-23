@@ -18,8 +18,18 @@ public class ProfileService {
 
     @Transactional(readOnly = true)
     public ProfileResponse getProfile() {
+        return ProfileResponse.from(find());
+    }
+
+    @Transactional
+    public ProfileResponse update(ProfileRequest request) {
+        Profile profile = find();
+        profile.update(request);
+        return ProfileResponse.from(profile);
+    }
+
+    private Profile find() {
         return repository.findById(PROFILE_ID)
-                .map(ProfileResponse::from)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
     }
 }
