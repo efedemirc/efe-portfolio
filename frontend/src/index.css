@@ -182,6 +182,20 @@ a {
   text-underline-offset: 0.2em;
 }
 
+.button {
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 16px;
+  padding: 8px 16px;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
 a:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;

@@ -51,5 +51,5 @@ The owner (Efe) uses this project to practice for interviews, so how work is spl
 ## Roadmap
 
 profile (done) → experience → projects → skills → contact section with links (no form) →
-CV PDF download → Testcontainers tests → deployment →
+CV PDF download (generated from the database) → Testcontainers tests → deployment →
 optional LLM chatbot (key only in the backend)

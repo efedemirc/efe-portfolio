@@ -183,6 +183,17 @@ test('keeps the other sections visible when skills fail to load', async () => {
   expect(screen.getByRole('heading', { name: 'Test Person' })).toBeVisible()
 })
 
+test('offers the CV next to the name', async () => {
+  stubApi({})
+  render(<App />)
+
+  const header = await screen.findByRole('banner')
+  expect(within(header).getByRole('link', { name: 'Download CV (PDF)' })).toHaveAttribute(
+    'href',
+    '/api/cv.pdf',
+  )
+})
+
 test('ends with the contact details from the profile', async () => {
   stubApi({ profile: () => Response.json({ ...profile, email: 'person@example.com' }) })
   render(<App />)
