@@ -112,6 +112,10 @@ h1 {
   --line-width: 3px;
 }
 
+.timeline > p:has(+ .timeline-year) {
+  margin-bottom: 24px;
+}
+
 .timeline-year {
   display: grid;
   grid-template-columns: 108px minmax(0, 1fr);
@@ -151,7 +155,7 @@ h1 {
 
 .timeline-year:last-of-type .timeline-entry:last-child::before {
   bottom: auto;
-  height: 12px;
+  height: 10px;
 }
 
 .timeline-entry::after {

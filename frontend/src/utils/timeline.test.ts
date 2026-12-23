@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import type { Education } from '../api/education'
 import type { Experience } from '../api/experience'
 import type { Project } from '../api/projects'
@@ -55,7 +55,10 @@ test('puts the project that was added last first within a year', () => {
   ])
 })
 
-test('keeps the first of January in its year', () => {
+test('keeps the first of January in its year west of UTC', () => {
+  vi.stubEnv('TZ', 'America/New_York')
+  expect(new Date('2026-01-01').getFullYear()).toBe(2025) // the trap
+
   expect(summary([job(1, '2026-01-01')], [], [])).toEqual([[2026, 'job 1']])
 })
 

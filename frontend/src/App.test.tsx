@@ -148,7 +148,7 @@ test('shows projects with technologies and a GitHub link', async () => {
   const [first, second] = within(section).getAllByRole('article')
 
   expect(within(first).getByRole('heading', { name: 'First Project' })).toBeVisible()
-  expect(first).toHaveTextContent('Project')
+  expect(within(first).getByText('Project')).toBeVisible()
   expect(first).toHaveTextContent('What it does')
   expect(within(first).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Java', 'React'])
   expect(within(first).getByRole('link', { name: 'View on GitHub: First Project' })).toHaveAttribute(
