@@ -14,9 +14,9 @@ The owner (Efe) uses this project to practice for interviews, so how work is spl
 
 - Database only: `docker compose up -d db`
 - Backend: `cd backend && ./mvnw spring-boot:run` (Windows: `.\mvnw.cmd spring-boot:run`)
-- Backend tests: `cd backend && ./mvnw verify`
+- Backend tests: `cd backend && ./mvnw verify` (needs Docker, uses Testcontainers)
 - Frontend: `cd frontend && npm install && npm run dev` (http://localhost:5173)
-- Frontend checks: `npm run lint && npm run build`
+- Frontend checks: `npm run lint && npm test && npm run build`
 - Full stack: `docker compose up --build` (http://localhost:3000)
 
 ## Working agreement
@@ -50,6 +50,6 @@ The owner (Efe) uses this project to practice for interviews, so how work is spl
 
 ## Roadmap
 
-profile (done) → experience → projects → skills → contact form with rate limiting →
+profile (done) → experience → projects → skills → contact section with links (no form) →
 admin panel with JWT login → CV PDF download → Testcontainers tests → deployment →
 optional LLM chatbot (key only in the backend)
