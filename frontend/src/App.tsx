@@ -1,6 +1,7 @@
 import { fetchProfile } from './api/profile'
 import ExperienceSection from './components/ExperienceSection'
 import ProjectsSection from './components/ProjectsSection'
+import SkillsSection from './components/SkillsSection'
 import { useApi } from './hooks/useApi'
 
 export default function App() {
@@ -36,6 +37,8 @@ export default function App() {
       <ExperienceSection />
 
       <ProjectsSection />
+
+      <SkillsSection />
 
       <nav className="links" aria-label="Contact and profiles">
         {profile.email && <a href={`mailto:${profile.email}`}>Email</a>}
