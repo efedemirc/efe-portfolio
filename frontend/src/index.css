@@ -1,13 +1,14 @@
 :root {
   --bg: #ffffff;
-  --text: #2e211e;
-  --muted: #56423d;
-  --line: #bea6a0;
-  --link: #005c00;
-  --deep-green: #005c00;
-  /* White text on these two is only readable when it is large, see .timeline-label.inside */
-  --green: #009100;
-  --red: #f50303;
+  --text: #3b2822;
+  --muted: #7d5a50;
+  --line: #e5b299;
+  --link: #7d5a50;
+  --chip: #fcdec0;
+  --brown: #7d5a50;
+  /* Too light for white text, see .timeline-job:has(.inside) */
+  --latest-job: #b4846c;
+  --earlier-job: #e5b299;
 
   color-scheme: light dark;
   font-family: 'Archivo Variable', system-ui, sans-serif;
@@ -19,13 +20,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1e1614;
-    --text: #f3ecea;
-    --muted: #bea6a0;
-    --line: #56423d;
-    --link: #74c774;
-    --deep-green: #007a00;
-    --green: #00a300;
+    --bg: #231815;
+    --text: #f6e9df;
+    --muted: #e5b299;
+    --line: #7d5a50;
+    --link: #fcdec0;
+    --chip: #4a342d;
+    --brown: #8a6458;
+    /* The other way round than on white, so that the latest job still stands out */
+    --latest-job: #e5b299;
+    --earlier-job: #b4846c;
   }
 }
 
@@ -90,8 +94,8 @@ h1 {
 }
 
 .button {
-  background: var(--deep-green);
-  border: 2px solid var(--deep-green);
+  background: var(--brown);
+  border: 2px solid var(--brown);
   color: #ffffff;
   display: inline-block;
   font-size: 1.1rem;
@@ -146,15 +150,15 @@ h1 {
 }
 
 .timeline-education {
-  --bar: var(--deep-green);
+  --bar: var(--brown);
 }
 
 .timeline-job {
-  --bar: var(--green);
+  --bar: var(--earlier-job);
 }
 
 .timeline-latest-job {
-  --bar: var(--red);
+  --bar: var(--latest-job);
 }
 
 .timeline-label {
@@ -184,12 +188,9 @@ h1 {
 }
 
 /* Darker bars behind a label, so that the small white text stays readable */
-.timeline-job:has(.inside) {
-  --bar: #007000;
-}
-
+.timeline-job:has(.inside),
 .timeline-latest-job:has(.inside) {
-  --bar: #c00000;
+  --bar: #8f6350;
 }
 
 /* Sections */
@@ -247,14 +248,15 @@ h3 {
 }
 
 .tags {
-  color: var(--muted);
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.35em;
+  gap: 6px;
 }
 
-.tags li:not(:last-child)::after {
-  content: ',';
+.tags li {
+  background: var(--chip);
+  font-size: 0.95rem;
+  padding: 0 8px;
 }
 
 .entry .tags {
@@ -278,10 +280,6 @@ h3 {
   font-size: 1rem;
   font-weight: 700;
   line-height: inherit;
-}
-
-.skill-category .tags {
-  color: inherit;
 }
 
 .facts dd {
