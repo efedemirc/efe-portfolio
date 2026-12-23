@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class CvServiceTest {
 
     private final AtomicInteger renderings = new AtomicInteger();
-    private final CvService service = new CvService(null, null, null, null, new CvRenderer() {
+    private final CvService service = new CvService(null, null, null, null, null, null, new CvRenderer() {
         @Override
         byte[] render(CvContent content) {
             renderings.incrementAndGet();
@@ -39,6 +39,7 @@ class CvServiceTest {
     }
 
     private static CvContent content(String name) {
-        return new CvContent(new ProfileResponse(name, "", "", null, null, null, null), List.of(), List.of(), List.of());
+        return new CvContent(new ProfileResponse(name, "", "", null, null, null, null),
+                List.of(), List.of(), List.of(), List.of(), List.of());
     }
 }

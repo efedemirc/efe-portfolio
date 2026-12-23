@@ -1,13 +1,13 @@
 @page {
   size: A4;
-  margin: 14mm 18mm;
+  margin: 12mm 18mm;
 }
 
 body {
   color: #1c1f1e;
   font-family: 'Source Sans 3';
   font-size: 10pt;
-  line-height: 1.35;
+  line-height: 1.3;
   margin: 0;
   word-wrap: break-word;
 }
@@ -29,7 +29,7 @@ h2 {
   border-bottom: 0.75pt solid #1f6f5c;
   color: #1f6f5c;
   font-size: 13pt;
-  margin: 12pt 0 6pt;
+  margin: 8pt 0 4pt;
   page-break-after: avoid;
   padding-bottom: 2pt;
 }
@@ -63,7 +63,7 @@ li {
 }
 
 .contact {
-  margin: 3pt 0 9pt;
+  margin: 3pt 0 7pt;
 }
 
 /* A web address broken over two lines cannot be copied */
@@ -76,10 +76,10 @@ li {
 }
 
 .entry {
-  margin-bottom: 7pt;
+  margin-bottom: 6pt;
   page-break-inside: avoid;
 }
 
 .skills {
-  margin-bottom: 2pt;
+  margin-bottom: 1pt;
 }

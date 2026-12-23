@@ -53,6 +53,8 @@ interface Api {
   experience?: () => Response
   projects?: () => Response
   skills?: () => Response
+  education?: () => Response
+  languages?: () => Response
 }
 
 const empty = () => Response.json([])
@@ -64,12 +66,16 @@ function stubApi({
   experience = empty,
   projects = empty,
   skills = empty,
+  education = empty,
+  languages = empty,
 }: Api) {
   const responses: Record<string, () => Response> = {
     '/api/profile': profile,
     '/api/experience': experience,
     '/api/projects': projects,
     '/api/skills': skills,
+    '/api/education': education,
+    '/api/languages': languages,
   }
   const fetchStub = vi.fn((url: string) => Promise.resolve(responses[url]()))
   vi.stubGlobal('fetch', fetchStub)
@@ -112,11 +118,15 @@ test('leaves out sections without content', async () => {
     expect(fetchStub).toHaveBeenCalledWith('/api/experience', expect.anything())
     expect(fetchStub).toHaveBeenCalledWith('/api/projects', expect.anything())
     expect(fetchStub).toHaveBeenCalledWith('/api/skills', expect.anything())
+    expect(fetchStub).toHaveBeenCalledWith('/api/education', expect.anything())
+    expect(fetchStub).toHaveBeenCalledWith('/api/languages', expect.anything())
   })
   await act(async () => {}) // let the responses reach the components
   expect(screen.queryByText('Experience')).not.toBeInTheDocument()
   expect(screen.queryByText('Projects')).not.toBeInTheDocument()
   expect(screen.queryByText('Skills')).not.toBeInTheDocument()
+  expect(screen.queryByText('Education')).not.toBeInTheDocument()
+  expect(screen.queryByText('Languages')).not.toBeInTheDocument()
 })
 
 test('lists projects in API order with technologies and a GitHub link', async () => {
@@ -180,6 +190,64 @@ test('keeps the other sections visible when skills fail to load', async () => {
 
   expect(await screen.findByText('Skills could not be loaded.')).toBeVisible()
   expect(await screen.findByRole('region', { name: 'Projects' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Test Person' })).toBeVisible()
+})
+
+test('shows degrees with school and dates', async () => {
+  stubApi({
+    education: () =>
+      Response.json([
+        {
+          id: 1,
+          degree: 'B.Sc. Testing',
+          institution: 'Test University',
+          location: 'Potsdam, Germany',
+          startDate: '2023-09-01',
+          endDate: '2026-09-30',
+        },
+        {
+          id: 2,
+          degree: 'M.Sc. Testing',
+          institution: 'Other University',
+          location: null,
+          startDate: '2026-10-01',
+          endDate: null,
+        },
+      ]),
+  })
+  render(<App />)
+
+  const section = await screen.findByRole('region', { name: 'Education' })
+  expect(within(section).getByRole('heading', { name: 'B.Sc. Testing' })).toBeVisible()
+  expect(section).toHaveTextContent('Test University, Potsdam, Germany')
+  expect(section).toHaveTextContent('Sep 2023 - Sep 2026')
+  expect(section).toHaveTextContent('Oct 2026 - Present')
+  expect(within(section).getByText('Other University')).toBeVisible()
+})
+
+test('shows spoken languages with their level in API order', async () => {
+  stubApi({
+    languages: () =>
+      Response.json([
+        { id: 2, name: 'Turkish', level: 'Native' },
+        { id: 1, name: 'English', level: 'C1' },
+      ]),
+  })
+  render(<App />)
+
+  const section = await screen.findByRole('region', { name: 'Languages' })
+  expect(within(section).getAllByRole('term').map((term) => term.textContent)).toEqual(['Turkish', 'English'])
+  expect(within(section).getAllByRole('definition').map((level) => level.textContent)).toEqual(['Native', 'C1'])
+})
+
+test('keeps the page usable when education and languages fail to load', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const failed = () => new Response(null, { status: 500 })
+  stubApi({ education: failed, languages: failed })
+  render(<App />)
+
+  expect(await screen.findByText('Education could not be loaded.')).toBeVisible()
+  expect(await screen.findByText('Languages could not be loaded.')).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Test Person' })).toBeVisible()
 })
 

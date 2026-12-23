@@ -1,6 +1,8 @@
 import { fetchProfile } from './api/profile'
 import ContactSection from './components/ContactSection'
+import EducationSection from './components/EducationSection'
 import ExperienceSection from './components/ExperienceSection'
+import LanguagesSection from './components/LanguagesSection'
 import ProjectsSection from './components/ProjectsSection'
 import SkillsSection from './components/SkillsSection'
 import { useApi } from './hooks/useApi'
@@ -40,9 +42,13 @@ export default function App() {
 
       <ExperienceSection />
 
+      <EducationSection />
+
       <ProjectsSection />
 
       <SkillsSection />
+
+      <LanguagesSection />
 
       <ContactSection profile={profile} />
     </main>
