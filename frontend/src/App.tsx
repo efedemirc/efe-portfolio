@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchProfile, type Profile } from './api/profile'
+import ExperienceSection from './components/ExperienceSection'
 
 type State =
   | { status: 'loading' }
@@ -48,6 +49,8 @@ export default function App() {
         <h2>About</h2>
         <p>{profile.summary}</p>
       </section>
+
+      <ExperienceSection />
 
       <nav className="links" aria-label="Contact and profiles">
         {profile.email && <a href={`mailto:${profile.email}`}>Email</a>}

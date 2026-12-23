@@ -72,6 +72,32 @@ h2 {
   margin: 0;
 }
 
+.job + .job {
+  margin-top: 32px;
+}
+
+.job-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+
+.job h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.job ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.job li + li {
+  margin-top: 4px;
+}
+
 .links {
   display: flex;
   gap: 20px;
