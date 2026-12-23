@@ -1,4 +1,5 @@
 import { fetchProfile } from './api/profile'
+import ContactSection from './components/ContactSection'
 import ExperienceSection from './components/ExperienceSection'
 import ProjectsSection from './components/ProjectsSection'
 import SkillsSection from './components/SkillsSection'
@@ -40,19 +41,7 @@ export default function App() {
 
       <SkillsSection />
 
-      <nav className="links" aria-label="Contact and profiles">
-        {profile.email && <a href={`mailto:${profile.email}`}>Email</a>}
-        {profile.githubUrl && (
-          <a href={profile.githubUrl} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-        )}
-        {profile.linkedinUrl && (
-          <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-            LinkedIn
-          </a>
-        )}
-      </nav>
+      <ContactSection profile={profile} />
     </main>
   )
 }

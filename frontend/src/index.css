@@ -140,13 +140,50 @@ h2 {
   }
 }
 
-.links {
-  display: flex;
-  gap: 20px;
-  margin-top: 32px;
+.contact-email {
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  line-height: 1.3;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+.contact-profiles {
+  margin: 0;
+}
+
+.contact-profiles > div {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 0 16px;
+}
+
+.contact-profiles > div + div {
+  margin-top: 8px;
+}
+
+.contact-profiles dt {
+  font-weight: 700;
+}
+
+.contact-profiles dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .contact-profiles > div {
+    grid-template-columns: 1fr;
+  }
 }
 
 a {
   color: var(--accent);
   font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
