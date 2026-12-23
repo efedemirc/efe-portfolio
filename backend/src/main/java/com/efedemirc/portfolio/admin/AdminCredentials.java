@@ -17,6 +17,7 @@ public class AdminCredentials {
 
     // BCrypt with a cost from 10 to 31
     private static final Pattern BCRYPT = Pattern.compile("\\$2[aby]\\$([12]\\d|3[01])\\$[./A-Za-z0-9]{53}");
+    private static final Pattern PRINTABLE_ASCII = Pattern.compile("[ -~]+");
     private static final int MIN_SECRET_BYTES = 32; // HS256 needs at least 256 bits
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
@@ -32,6 +33,8 @@ public class AdminCredentials {
         List<String> problems = new ArrayList<>();
         if (username.isEmpty()) {
             problems.add("- ADMIN_USERNAME is missing.");
+        } else if (!PRINTABLE_ASCII.matcher(username).matches()) {
+            problems.add("- ADMIN_USERNAME may only contain unaccented letters, digits and common symbols.");
         }
         if (passwordHash.isEmpty()) {
             problems.add("- ADMIN_PASSWORD_HASH is missing.");

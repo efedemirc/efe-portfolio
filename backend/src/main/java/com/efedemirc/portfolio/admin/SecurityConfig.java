@@ -20,6 +20,9 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 @EnableConfigurationProperties(AdminProperties.class)
 public class SecurityConfig {
 
+    private static final String[] PUBLIC_PATHS = {
+            "/api/profile", "/api/experience", "/api/projects", "/api/skills", "/actuator/health"};
+
     @Bean
     Clock clock() {
         return Clock.systemUTC();
@@ -48,9 +51,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(requests -> requests
                         // Lets Spring write the body of an error that was already decided
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET,
-                                "/api/profile", "/api/experience", "/api/projects", "/api/skills",
-                                "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.HEAD, PUBLIC_PATHS).permitAll() // uptime monitors
                         .anyRequest().denyAll())
                 .build();
     }

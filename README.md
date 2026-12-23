@@ -28,8 +28,9 @@ Copy-Item .env.example .env
 
 Then fill in the admin login. The application does not start without it.
 
-1. Choose a password. This command asks for it twice and prints `admin:` followed by the hash.
-   Copy only the part after the colon into `ADMIN_PASSWORD_HASH`, inside the single quotes.
+1. Choose a password of at most 72 bytes (BCrypt ignores the rest). This command asks for it
+   twice and prints `admin:` followed by the hash. Copy only the part after the colon into
+   `ADMIN_PASSWORD_HASH`, inside the single quotes.
 
    ```powershell
    docker run --rm -it httpd:2.4-alpine htpasswd -nBC 12 admin

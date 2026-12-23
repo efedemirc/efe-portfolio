@@ -15,11 +15,15 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Date;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
@@ -31,6 +35,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+@ExtendWith(OutputCaptureExtension.class)
 class AdminSessionApiTest {
 
     private static final AtomicInteger NEXT_ADDRESS = new AtomicInteger(1);
@@ -84,6 +89,14 @@ class AdminSessionApiTest {
     @Test
     void incompleteLoginsAreRejected() {
         assertThat(login("", "")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void anOverlongPasswordIsRefusedWithoutBeingLogged(CapturedOutput output) {
+        String password = UUID.randomUUID().toString().repeat(3);
+
+        assertThat(login(TestAdmin.USERNAME, password)).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(output).doesNotContain(password);
     }
 
     @Test

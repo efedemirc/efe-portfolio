@@ -55,6 +55,14 @@ class LoginRateLimiterTest {
     }
 
     @Test
+    void treatsAnIpv4AddressInIpv6FormAsTheSameClient() {
+        exhaust("::ffff:198.51.100.1");
+
+        assertThat(limiter.tryAcquire("198.51.100.1")).isPresent();
+        assertThat(limiter.tryAcquire("::ffff:198.51.100.2")).isEmpty();
+    }
+
+    @Test
     void parallelAttemptsCannotSlipThrough() throws Exception {
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             Callable<Boolean> attempt = () -> limiter.tryAcquire("198.51.100.1").isEmpty();

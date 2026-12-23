@@ -55,6 +55,13 @@ class AdminCredentialsTest {
     }
 
     @Test
+    void rejectsAUsernameThatTheEnvFileCannotStoreReliably() {
+        assertThatExceptionOfType(InvalidAdminConfigurationException.class)
+                .isThrownBy(() -> new AdminCredentials(new AdminProperties("\u015fef", HASH, SECRET)))
+                .withMessageContaining("ADMIN_USERNAME");
+    }
+
+    @Test
     void neverPrintsTheValues() {
         assertThat(new AdminProperties("efe", HASH, SECRET).toString()).doesNotContain(HASH, SECRET);
     }

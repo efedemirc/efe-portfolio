@@ -41,6 +41,12 @@ class PublicAccessTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"/api/profile", "/actuator/health"})
+    void uptimeMonitorsCanUseHead(String path) {
+        assertThat(mvc.head().uri(path)).hasStatusOk();
+    }
+
+    @ParameterizedTest
     @CsvSource({
             "PUT, /api/profile",
             "POST, /api/experience",
