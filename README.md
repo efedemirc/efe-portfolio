@@ -33,7 +33,7 @@ docker compose up --build
 
 ## Develop locally
 
-Requires Docker, Java 21 and Node.js 22 or newer. Maven is not needed, the wrapper downloads it.
+Requires Docker, Java 21 and Node.js 22.22.2+ or 24.15+. Maven is not needed, the wrapper downloads it.
 Use one terminal for the backend and one for the frontend (PowerShell):
 
 ```powershell
@@ -55,7 +55,8 @@ On macOS and Linux, use `./mvnw` instead of `.\mvnw.cmd`.
 cd backend
 .\mvnw.cmd verify
 
-cd frontend
+cd ..\frontend
+npm install
 npm run lint
 npm test
 npm run build
