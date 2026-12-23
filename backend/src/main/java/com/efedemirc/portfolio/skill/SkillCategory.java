@@ -1,6 +1,5 @@
 package com.efedemirc.portfolio.skill;
 
-import com.efedemirc.portfolio.common.TextLines;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -30,20 +29,6 @@ public class SkillCategory {
 
     protected SkillCategory() {
         // required by JPA
-    }
-
-    SkillCategory(SkillCategoryRequest request, int sortOrder) {
-        update(request);
-        this.sortOrder = sortOrder;
-    }
-
-    final void update(SkillCategoryRequest request) {
-        name = request.name();
-        skills = TextLines.fromList(request.skills());
-    }
-
-    void moveTo(int sortOrder) {
-        this.sortOrder = sortOrder;
     }
 
     public Long getId() {

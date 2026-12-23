@@ -2,7 +2,7 @@ package com.efedemirc.portfolio.common;
 
 import java.util.List;
 
-/** Short lists are stored as text with one item per line. This is the one place that splits and joins them. */
+/** Short lists are stored as text with one item per line. This is the one place that splits them. */
 public final class TextLines {
 
     private TextLines() {
@@ -13,9 +13,5 @@ public final class TextLines {
                 .map(String::strip)
                 .filter(line -> !line.isEmpty())
                 .toList();
-    }
-
-    public static String fromList(List<String> items) {
-        return String.join("\n", items);
     }
 }
