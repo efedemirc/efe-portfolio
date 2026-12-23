@@ -5,7 +5,7 @@ the content lives in a database and is served by a REST API.
 
 **Stack:** Java 21, Spring Boot 4, PostgreSQL, Flyway, React, TypeScript, Vite, Docker, GitHub Actions
 
-> Work in progress. Planned next: skills section, contact links, an admin panel with
+> Work in progress. Planned next: contact links, an admin panel with
 > JWT login, and a CV download generated as PDF on the server.
 
 ## Architecture

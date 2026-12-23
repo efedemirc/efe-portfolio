@@ -119,6 +119,27 @@ h2 {
   padding: 0 8px;
 }
 
+.skill-category {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 4px 16px;
+}
+
+.skill-category + .skill-category {
+  margin-top: 8px;
+}
+
+.skill-category h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .skill-category {
+    grid-template-columns: 1fr;
+  }
+}
+
 .links {
   display: flex;
   gap: 20px;

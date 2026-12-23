@@ -51,13 +51,17 @@ const projectWithoutLink = {
 interface Api {
   experience?: () => Response
   projects?: () => Response
+  skills?: () => Response
 }
 
-function stubApi({ experience = () => Response.json([]), projects = () => Response.json([]) }: Api) {
+const empty = () => Response.json([])
+
+function stubApi({ experience = empty, projects = empty, skills = empty }: Api) {
   const responses: Record<string, () => Response> = {
     '/api/profile': () => Response.json(profile),
     '/api/experience': experience,
     '/api/projects': projects,
+    '/api/skills': skills,
   }
   const fetchStub = vi.fn((url: string) => Promise.resolve(responses[url]()))
   vi.stubGlobal('fetch', fetchStub)
@@ -99,10 +103,12 @@ test('leaves out sections without content', async () => {
   await waitFor(() => {
     expect(fetchStub).toHaveBeenCalledWith('/api/experience', expect.anything())
     expect(fetchStub).toHaveBeenCalledWith('/api/projects', expect.anything())
+    expect(fetchStub).toHaveBeenCalledWith('/api/skills', expect.anything())
   })
   await act(async () => {}) // let the responses reach the components
   expect(screen.queryByText('Experience')).not.toBeInTheDocument()
   expect(screen.queryByText('Projects')).not.toBeInTheDocument()
+  expect(screen.queryByText('Skills')).not.toBeInTheDocument()
 })
 
 test('lists projects in API order with technologies and a GitHub link', async () => {
@@ -133,5 +139,38 @@ test('keeps the other sections visible when projects fail to load', async () => 
 
   expect(await screen.findByText('Projects could not be loaded.')).toBeVisible()
   expect(await screen.findByRole('region', { name: 'Experience' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Test Person' })).toBeVisible()
+})
+
+test('lists skills under their category in API order', async () => {
+  stubApi({
+    skills: () =>
+      Response.json([
+        { id: 1, name: 'Tools and Testing', skills: ['Git', 'Docker'] },
+        { id: 2, name: 'Languages', skills: ['Java'] },
+      ]),
+  })
+  render(<App />)
+
+  const section = await screen.findByRole('region', { name: 'Skills' })
+  const headings = within(section).getAllByRole('heading', { level: 3 })
+  expect(headings.map((heading) => heading.textContent)).toEqual(['Tools and Testing', 'Languages'])
+
+  const tools = within(section).getByRole('list', { name: 'Tools and Testing' })
+  expect(within(tools).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Git', 'Docker'])
+  const languages = within(section).getByRole('list', { name: 'Languages' })
+  expect(within(languages).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Java'])
+})
+
+test('keeps the other sections visible when skills fail to load', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  stubApi({
+    projects: () => Response.json([project]),
+    skills: () => new Response(null, { status: 500 }),
+  })
+  render(<App />)
+
+  expect(await screen.findByText('Skills could not be loaded.')).toBeVisible()
+  expect(await screen.findByRole('region', { name: 'Projects' })).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Test Person' })).toBeVisible()
 })
