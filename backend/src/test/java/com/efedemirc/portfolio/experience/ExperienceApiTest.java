@@ -55,7 +55,7 @@ class ExperienceApiTest {
     }
 
     @Test
-    void isReadOnly() {
-        assertThat(mvc.post().uri("/api/experience")).hasStatus(HttpStatus.METHOD_NOT_ALLOWED);
+    void isReadOnlyForVisitors() {
+        assertThat(mvc.post().uri("/api/experience")).hasStatus(HttpStatus.UNAUTHORIZED);
     }
 }

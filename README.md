@@ -5,8 +5,8 @@ the content lives in a database and is served by a REST API.
 
 **Stack:** Java 21, Spring Boot 4, PostgreSQL, Flyway, React, TypeScript, Vite, Docker, GitHub Actions
 
-> Work in progress. Planned next: an admin panel with JWT login and a CV download generated as PDF
-> on the server.
+> Work in progress. Planned next: editing the content in an admin panel and a CV download generated as
+> PDF on the server.
 
 ## Architecture
 
@@ -20,10 +20,33 @@ browser ──> nginx (React build) ──/api──> Spring Boot ──> Postgr
 
 ## Run it
 
-Requires Docker.
+Requires Docker. Create your `.env` file first:
 
-```bash
-cp .env.example .env   # then edit the values
+```powershell
+Copy-Item .env.example .env
+```
+
+Then fill in the admin login. The application does not start without it.
+
+1. Choose a password of at most 72 bytes (BCrypt ignores the rest). This command asks for it
+   twice and prints `admin:` followed by the hash. Copy only the part after the colon into
+   `ADMIN_PASSWORD_HASH`, inside the single quotes.
+
+   ```powershell
+   docker run --rm -it httpd:2.4-alpine htpasswd -nBC 12 admin
+   ```
+
+2. Create the key that signs the login token and copy it into `JWT_SECRET`:
+
+   ```powershell
+   $bytes = New-Object byte[] 32
+   [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+   [Convert]::ToBase64String($bytes)
+   ```
+
+Start everything:
+
+```powershell
 docker compose up --build
 ```
 
@@ -62,6 +85,16 @@ npm run build
 
 The backend tests need a running Docker: Testcontainers starts a temporary PostgreSQL and Flyway
 builds the schema in it, so the migrations are tested too. Your local database is not touched.
+
+## Admin login
+
+- One account, configured through environment variables. Only the content, the health check and the
+  login are public, every other request is refused.
+- The login token is a signed JWT in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie, so scripts
+  cannot read it. Changes also need a CSRF token, because browsers send cookies automatically.
+- A token is valid for two hours. Logging out deletes the cookie, a new `JWT_SECRET` ends every session.
+- After five failed logins, an address has to wait up to 15 minutes. `X-Forwarded-For` only counts
+  when nginx has set it.
 
 ## Secrets
 
