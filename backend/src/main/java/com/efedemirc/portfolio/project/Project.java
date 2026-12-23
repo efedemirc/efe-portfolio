@@ -29,6 +29,9 @@ public class Project {
     @Column(name = "github_url")
     private String githubUrl;
 
+    @Column(nullable = false)
+    private int year;
+
     /** Lowest first. */
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
@@ -55,6 +58,10 @@ public class Project {
 
     public String getGithubUrl() {
         return githubUrl;
+    }
+
+    public int getYear() {
+        return year;
     }
 
     public int getSortOrder() {

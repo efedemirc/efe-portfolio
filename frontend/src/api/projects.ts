@@ -4,6 +4,7 @@ export interface Project {
   description: string
   technologies: string[]
   githubUrl: string | null
+  year: number
 }
 
 export async function fetchProjects(signal?: AbortSignal): Promise<Project[]> {

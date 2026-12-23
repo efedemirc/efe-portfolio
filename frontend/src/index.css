@@ -6,9 +6,9 @@
   --link: #7d5a50;
   --chip: #fcdec0;
   --brown: #7d5a50;
-  /* Too light for white text, see .timeline-job:has(.inside) */
-  --latest-job: #b4846c;
-  --earlier-job: #e5b299;
+  /* Only for large text and shapes, too light for small text on white */
+  --clay: #b4846c;
+  --sand: #e5b299;
 
   color-scheme: light dark;
   font-family: 'Archivo Variable', system-ui, sans-serif;
@@ -27,9 +27,6 @@
     --link: #fcdec0;
     --chip: #4a342d;
     --brown: #8a6458;
-    /* The other way round than on white, so that the latest job still stands out */
-    --latest-job: #e5b299;
-    --earlier-job: #b4846c;
   }
 }
 
@@ -46,14 +43,12 @@ h2,
 h3,
 p,
 ul,
-ol,
 dl,
 dd {
   margin: 0;
 }
 
-ul[role='list'],
-ol[role='list'] {
+ul[role='list'] {
   list-style: none;
   padding: 0;
 }
@@ -110,87 +105,80 @@ h1 {
   color: var(--link);
 }
 
-/* Timeline: every row has three columns, the time before, during and after the entry */
+/* Timeline: the years on the left, then a line with a dot for every entry */
 
 .timeline {
-  margin-top: 48px;
-  padding-bottom: 32px;
-  position: relative;
+  --dot: 21px;
+  --line-width: 3px;
 }
 
 .timeline-year {
-  align-items: flex-end;
-  border-left: 1px solid var(--line);
-  bottom: 0;
-  color: var(--muted);
-  display: flex;
-  font-size: 0.9rem;
-  padding-left: 6px;
-  position: absolute;
-  top: 0;
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
 }
 
-.timeline li {
-  align-items: center;
-  display: grid;
-  min-height: 52px;
+.timeline-year h2 {
+  color: var(--clay);
+  font-size: 1.9rem;
+  line-height: 1;
+  margin: 0;
+}
+
+.timeline-entry {
+  padding: 0 0 48px calc(var(--dot) + 16px);
   position: relative;
 }
 
-.timeline li + li {
-  margin-top: 6px;
-}
-
-.timeline-bar {
-  align-self: stretch;
-  background: var(--bar);
-  border-radius: 2px;
+/* The line */
+.timeline-entry::before,
+.timeline-year h2::before {
+  background: var(--line);
+  content: '';
   forced-color-adjust: none;
-  grid-area: 1 / 2;
+  inset: 0 auto 0 calc((var(--dot) - var(--line-width)) / 2);
+  position: absolute;
+  width: var(--line-width);
 }
 
-.timeline-education {
-  --bar: var(--brown);
+.timeline-year h2::before {
+  display: none; /* only needed on phones, where the year stands between two entries */
 }
 
-.timeline-job {
-  --bar: var(--earlier-job);
+/* It starts at the first dot and ends at the last one */
+.timeline-year:first-of-type .timeline-entry:first-child::before {
+  top: 12px;
 }
 
-.timeline-latest-job {
-  --bar: var(--latest-job);
+.timeline-year:last-of-type .timeline-entry:last-child::before {
+  bottom: auto;
+  height: 12px;
 }
 
-.timeline-label {
-  background: var(--bg);
-  font-weight: 650;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-  padding: 4px 12px;
-}
-
-.timeline-label.before {
-  grid-area: 1 / 1;
-  justify-self: end;
-  text-align: right;
-}
-
-.timeline-label.inside {
-  background: none;
-  color: #ffffff;
+.timeline-entry::after {
+  background: var(--dot-color);
+  border: 2px solid var(--dot-color);
+  border-radius: 50%;
+  box-sizing: border-box;
+  box-shadow: inset 0 0 0 3px var(--bg);
+  content: '';
   forced-color-adjust: none;
-  grid-area: 1 / 2;
+  height: var(--dot);
+  left: 0;
+  position: absolute;
+  top: 2px;
+  width: var(--dot);
 }
 
-.timeline-label.after {
-  grid-area: 1 / 3;
-  justify-self: start;
+.timeline-entry.education {
+  --dot-color: var(--brown);
 }
 
-/* Darker bars behind a label, so that the small white text stays readable */
-.timeline-job:has(.inside),
-.timeline-latest-job:has(.inside) {
-  --bar: #8f6350;
+.timeline-entry.job {
+  --dot-color: var(--clay);
+}
+
+.timeline-entry.project {
+  --dot-color: var(--sand);
 }
 
 /* Sections */
@@ -200,6 +188,10 @@ section {
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 16px 32px;
   margin-top: 56px;
+}
+
+section.timeline {
+  display: block;
 }
 
 h2 {
@@ -218,18 +210,6 @@ h3 {
 
 .muted {
   color: var(--muted);
-}
-
-.entry + .entry {
-  margin-top: 32px;
-}
-
-.entry-header {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-  justify-content: space-between;
 }
 
 .highlights {
@@ -259,7 +239,7 @@ h3 {
   padding: 0 8px;
 }
 
-.entry .tags {
+.timeline-entry .tags {
   margin: 8px 0;
 }
 
@@ -300,15 +280,6 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-.visually-hidden {
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
-}
-
 @media (max-width: 800px) {
   section {
     display: block;
@@ -325,8 +296,20 @@ a:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .timeline-label {
-    font-size: 0.9rem;
-    padding: 4px 8px;
+  .timeline-year {
+    display: block;
+  }
+
+  .timeline-year h2 {
+    padding: 0 0 12px calc(var(--dot) + 12px);
+    position: relative;
+  }
+
+  .timeline-year:not(:first-of-type) h2::before {
+    display: block;
+  }
+
+  .timeline-entry {
+    padding: 0 0 36px calc(var(--dot) + 12px);
   }
 }

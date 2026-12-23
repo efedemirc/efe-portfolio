@@ -42,6 +42,7 @@ class ProjectApiTest {
                 "https://github.com/efedemirc/dysarthria-detection",
                 "https://github.com/efedemirc/Machine_Learning_Fake_News_Detector",
                 "https://github.com/efedemirc/efe-portfolio");
+        assertThat(response).bodyJson().extractingPath("$[*].year").asArray().containsExactly(2026, 2025, 2026);
     }
 
     @Test
@@ -74,8 +75,8 @@ class ProjectApiTest {
 
     private void insert(String title, int sortOrder) {
         jdbc.update("""
-                INSERT INTO project (title, description, technologies, sort_order)
-                VALUES (?, 'Description', 'Java', ?)
+                INSERT INTO project (title, description, technologies, year, sort_order)
+                VALUES (?, 'Description', 'Java', 2026, ?)
                 """, title, sortOrder);
     }
 }

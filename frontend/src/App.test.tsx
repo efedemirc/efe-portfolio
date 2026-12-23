@@ -38,6 +38,7 @@ const project = {
   description: 'What it does',
   technologies: ['Java', 'React'],
   githubUrl: 'https://github.com/example/first',
+  year: 2025,
 }
 
 const projectWithoutLink = {
@@ -46,6 +47,16 @@ const projectWithoutLink = {
   description: 'Something else',
   technologies: ['Python'],
   githubUrl: null,
+  year: 2024,
+}
+
+const degree = {
+  id: 1,
+  degree: 'B.Sc. Testing',
+  institution: 'Test University',
+  location: 'Berlin, Germany',
+  startDate: '2023-09-01',
+  endDate: '2026-09-30',
 }
 
 interface Api {
@@ -56,6 +67,8 @@ interface Api {
   education?: () => Response
   languages?: () => Response
 }
+
+const timelineName = { name: 'Work, education and projects' }
 
 const empty = () => Response.json([])
 
@@ -82,11 +95,11 @@ function stubApi({
   return fetchStub
 }
 
-test('lists jobs in API order with dates and highlights', async () => {
+test('shows jobs with dates, company and highlights', async () => {
   stubApi({ experience: () => Response.json([currentJob, pastJob]) })
   render(<App />)
 
-  const section = await screen.findByRole('region', { name: 'Experience' })
+  const section = await screen.findByRole('region', timelineName)
   const jobs = within(section).getAllByRole('article')
 
   expect(jobs).toHaveLength(2)
@@ -122,21 +135,20 @@ test('leaves out sections without content', async () => {
     expect(fetchStub).toHaveBeenCalledWith('/api/languages', expect.anything())
   })
   await act(async () => {}) // let the responses reach the components
-  expect(screen.queryByText('Experience')).not.toBeInTheDocument()
-  expect(screen.queryByText('Projects')).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', timelineName)).not.toBeInTheDocument()
   expect(screen.queryByText('Skills')).not.toBeInTheDocument()
-  expect(screen.queryByText('Education')).not.toBeInTheDocument()
   expect(screen.queryByText('Languages')).not.toBeInTheDocument()
 })
 
-test('lists projects in API order with technologies and a GitHub link', async () => {
+test('shows projects with technologies and a GitHub link', async () => {
   stubApi({ projects: () => Response.json([project, projectWithoutLink]) })
   render(<App />)
 
-  const section = await screen.findByRole('region', { name: 'Projects' })
+  const section = await screen.findByRole('region', timelineName)
   const [first, second] = within(section).getAllByRole('article')
 
   expect(within(first).getByRole('heading', { name: 'First Project' })).toBeVisible()
+  expect(first).toHaveTextContent('Project')
   expect(first).toHaveTextContent('What it does')
   expect(within(first).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Java', 'React'])
   expect(within(first).getByRole('link', { name: 'View on GitHub: First Project' })).toHaveAttribute(
@@ -156,7 +168,7 @@ test('keeps the other sections visible when projects fail to load', async () => 
   render(<App />)
 
   expect(await screen.findByText('Projects could not be loaded.')).toBeVisible()
-  expect(await screen.findByRole('region', { name: 'Experience' })).toBeVisible()
+  expect(await screen.findByRole('region', timelineName)).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Test Person' })).toBeVisible()
 })
 
@@ -189,40 +201,8 @@ test('keeps the other sections visible when skills fail to load', async () => {
   render(<App />)
 
   expect(await screen.findByText('Skills could not be loaded.')).toBeVisible()
-  expect(await screen.findByRole('region', { name: 'Projects' })).toBeVisible()
+  expect(await screen.findByRole('region', timelineName)).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Test Person' })).toBeVisible()
-})
-
-test('shows degrees with school and dates', async () => {
-  stubApi({
-    education: () =>
-      Response.json([
-        {
-          id: 1,
-          degree: 'B.Sc. Testing',
-          institution: 'Test University',
-          location: 'Potsdam, Germany',
-          startDate: '2023-09-01',
-          endDate: '2026-09-30',
-        },
-        {
-          id: 2,
-          degree: 'M.Sc. Testing',
-          institution: 'Other University',
-          location: null,
-          startDate: '2026-10-01',
-          endDate: null,
-        },
-      ]),
-  })
-  render(<App />)
-
-  const section = await screen.findByRole('region', { name: 'Education' })
-  expect(within(section).getByRole('heading', { name: 'B.Sc. Testing' })).toBeVisible()
-  expect(section).toHaveTextContent('Test University, Potsdam, Germany')
-  expect(section).toHaveTextContent('Sep 2023 - Sep 2026')
-  expect(section).toHaveTextContent('Oct 2026 - Present')
-  expect(within(section).getByText('Other University')).toBeVisible()
 })
 
 test('shows spoken languages with their level in API order', async () => {
@@ -262,38 +242,39 @@ test('offers the CV next to the name', async () => {
   )
 })
 
-const degree = {
-  id: 1,
-  degree: 'B.Sc. Testing',
-  institution: 'Test University',
-  location: null,
-  startDate: '2023-09-01',
-  endDate: '2026-09-30',
-}
-
-test('starts with a timeline of education and work', async () => {
-  const fetchStub = stubApi({
-    experience: () => Response.json([pastJob]),
+test('shows work, education and projects in one timeline, newest first', async () => {
+  stubApi({
+    experience: () => Response.json([currentJob, pastJob]),
     education: () => Response.json([degree]),
+    projects: () => Response.json([project, projectWithoutLink]),
   })
   render(<App />)
 
-  const timeline = await screen.findByRole('list', { name: 'Education and work by date' })
-  expect(within(timeline).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-    'B.Sc. Testing, Sep 2023 - Sep 2026',
-    'Intern, Old Company, Sep 2025 - Feb 2026',
+  const timeline = await screen.findByRole('region', timelineName)
+  expect(within(timeline).getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
+    '2026',
+    'Developer',
+    '2025',
+    'Intern',
+    'First Project',
+    '2024',
+    'Second Project',
+    '2023',
+    'B.Sc. Testing',
   ])
-  expect(fetchStub.mock.calls.filter(([url]) => url === '/api/experience')).toHaveLength(1)
+  const degreeEntry = within(timeline).getAllByRole('article').at(-1)
+  expect(degreeEntry).toHaveTextContent('Sep 2023 - Sep 2026')
+  expect(degreeEntry).toHaveTextContent('Test University, Berlin, Germany')
 })
 
 test('waits for the timeline before it shows the page', async () => {
-  const fetchStub = stubApi({ projects: () => Response.json([project]) })
+  const fetchStub = stubApi({ experience: () => Response.json([pastJob]) })
   const respond = fetchStub.getMockImplementation()!
   let answer = () => {}
   fetchStub.mockImplementation((url) =>
-    url === '/api/education'
+    url === '/api/projects'
       ? new Promise((resolve) => {
-          answer = () => resolve(Response.json([degree]))
+          answer = () => resolve(Response.json([project]))
         })
       : respond(url),
   )
@@ -304,18 +285,6 @@ test('waits for the timeline before it shows the page', async () => {
 
   answer()
   expect(await screen.findByRole('heading', { name: 'Test Person' })).toBeVisible()
-})
-
-test('leaves out the timeline when a part of it is missing', async () => {
-  vi.spyOn(console, 'error').mockImplementation(() => {})
-  stubApi({
-    experience: () => Response.json([pastJob]),
-    education: () => new Response(null, { status: 500 }),
-  })
-  render(<App />)
-
-  expect(await screen.findByText('Education could not be loaded.')).toBeVisible()
-  expect(screen.queryByRole('list', { name: 'Education and work by date' })).not.toBeInTheDocument()
 })
 
 test('ends with the contact details from the profile', async () => {

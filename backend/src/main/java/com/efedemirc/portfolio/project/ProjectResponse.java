@@ -9,7 +9,8 @@ public record ProjectResponse(
         String title,
         String description,
         List<String> technologies,
-        String githubUrl
+        String githubUrl,
+        int year
 ) {
     static ProjectResponse from(Project project) {
         return new ProjectResponse(
@@ -17,7 +18,8 @@ public record ProjectResponse(
                 project.getTitle(),
                 project.getDescription(),
                 TextLines.toList(project.getTechnologies()),
-                project.getGithubUrl()
+                project.getGithubUrl(),
+                project.getYear()
         );
     }
 }
