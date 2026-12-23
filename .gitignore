@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Database backups
+backups/
+
 # Java / Maven
 backend/target/
 *.class

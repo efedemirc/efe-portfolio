@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Address of the site for link previews, only known in production
+ARG SITE_URL
 RUN npm run build
 
 # --- serve stage ---

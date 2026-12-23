@@ -36,3 +36,11 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # Starts the setup for the server and checks it over HTTPS
+  production-setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./scripts/smoke-test.sh

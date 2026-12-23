@@ -5,7 +5,7 @@ the content lives in a database and is served by a REST API.
 
 **Stack:** Java 21, Spring Boot 4, PostgreSQL, Flyway, React, TypeScript, Vite, Docker, GitHub Actions
 
-> Work in progress. Planned next: the deployment.
+> Work in progress. The setup for the server is ready, the site is not online yet.
 
 ## Architecture
 
@@ -22,7 +22,6 @@ browser ──> nginx (React build) ──/api──> Spring Boot ──> Postgr
 Requires Docker.
 
 ```powershell
-Copy-Item .env.example .env   # then edit the values
 docker compose up --build
 ```
 
@@ -61,6 +60,11 @@ npm run build
 
 The backend tests need a running Docker: Testcontainers starts a temporary PostgreSQL and Flyway
 builds the schema in it, so the migrations are tested too. Your local database is not touched.
+
+## Deployment
+
+`compose.prod.yml` runs the site on a server, with HTTPS and a closed database. The steps, updates and
+backups are described in [docs/deployment.md](docs/deployment.md).
 
 ## CV download
 
