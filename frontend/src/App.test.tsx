@@ -205,6 +205,14 @@ test('shows degrees with school and dates', async () => {
           startDate: '2023-09-01',
           endDate: '2026-09-30',
         },
+        {
+          id: 2,
+          degree: 'M.Sc. Testing',
+          institution: 'Other University',
+          location: null,
+          startDate: '2026-10-01',
+          endDate: null,
+        },
       ]),
   })
   render(<App />)
@@ -213,6 +221,8 @@ test('shows degrees with school and dates', async () => {
   expect(within(section).getByRole('heading', { name: 'B.Sc. Testing' })).toBeVisible()
   expect(section).toHaveTextContent('Test University, Potsdam, Germany')
   expect(section).toHaveTextContent('Sep 2023 - Sep 2026')
+  expect(section).toHaveTextContent('Oct 2026 - Present')
+  expect(within(section).getByText('Other University')).toBeVisible()
 })
 
 test('shows spoken languages with their level in API order', async () => {

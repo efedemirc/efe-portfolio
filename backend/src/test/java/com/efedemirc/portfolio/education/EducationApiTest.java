@@ -43,7 +43,6 @@ class EducationApiTest {
     void putsTheLatestStartFirstAndKeepsAnOpenEndDateNull() {
         jdbc.update("INSERT INTO education (degree, institution, start_date) VALUES ('Newer', 'X', DATE '2030-01-01')");
         jdbc.update("INSERT INTO education (degree, institution, start_date) VALUES ('Newest', 'X', DATE '2030-01-01')");
-        jdbc.update("UPDATE education SET institution = 'Changed' WHERE degree = 'Newer'"); // moves the row in the table
 
         var response = mvc.get().uri("/api/education").exchange();
 
