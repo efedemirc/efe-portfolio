@@ -121,6 +121,7 @@ h2 {
 
 .skill-category {
   display: grid;
+  align-items: start;
   grid-template-columns: 180px 1fr;
   gap: 4px 16px;
 }
