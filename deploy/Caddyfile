@@ -1,0 +1,28 @@
+{
+	admin off
+
+	# Requests are not logged. Errors are, but without the address and browser of the visitor.
+	log default {
+		format filter {
+			request delete
+			wrap json
+		}
+	}
+}
+
+# Caddy gets the certificate for this domain by itself, renews it and redirects HTTP to HTTPS
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		# Everything comes from this site itself, nothing is loaded from elsewhere
+		Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+		-Via
+	}
+
+	reverse_proxy frontend:80
+}
