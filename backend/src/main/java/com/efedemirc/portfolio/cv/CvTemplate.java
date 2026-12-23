@@ -1,9 +1,12 @@
 package com.efedemirc.portfolio.cv;
 
+import com.efedemirc.portfolio.education.EducationResponse;
 import com.efedemirc.portfolio.experience.ExperienceResponse;
+import com.efedemirc.portfolio.language.LanguageResponse;
 import com.efedemirc.portfolio.profile.ProfileResponse;
 import com.efedemirc.portfolio.project.ProjectResponse;
 import com.efedemirc.portfolio.skill.SkillCategoryResponse;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -43,7 +46,7 @@ final class CvTemplate {
                 <p class="headline">%s</p>
                 <div class="contact">%s%s</div>
                 <p>%s</p>
-                %s%s%s</body>
+                %s%s%s%s%s</body>
                 </html>
                 """.formatted(title, title, text(profile.fullName()), css,
                 text(profile.fullName()), text(profile.headline()), contactLine(
@@ -52,8 +55,10 @@ final class CvTemplate {
                 contactLine(link(profile.githubUrl()), link(profile.linkedinUrl())),
                 text(profile.summary()),
                 section("Experience", content.experience(), CvTemplate::job),
+                section("Education", content.education(), CvTemplate::degree),
                 section("Projects", content.projects(), CvTemplate::project),
-                section("Skills", content.skills(), CvTemplate::skills));
+                section("Skills", content.skills(), CvTemplate::skills),
+                languages(content.languages()));
     }
 
     private static String contactLine(String... parts) {
@@ -67,16 +72,30 @@ final class CvTemplate {
     }
 
     private static String job(ExperienceResponse job) {
-        String place = job.location() == null ? job.companyName() : job.companyName() + ", " + job.location();
-        String end = job.endDate() == null ? "Present" : MONTH.format(job.endDate());
         return """
                 <div class="entry">
                 <h3>%s</h3>
-                <p class="muted">%s | %s - %s</p>
+                <p class="muted">%s</p>
                 <ul>%s</ul>
                 </div>
-                """.formatted(text(job.jobTitle()), text(place), MONTH.format(job.startDate()), end,
+                """.formatted(text(job.jobTitle()),
+                placeAndTime(job.companyName(), job.location(), job.startDate(), job.endDate()),
                 job.highlights().stream().map(item -> "<li>" + text(item) + "</li>").collect(Collectors.joining()));
+    }
+
+    private static String degree(EducationResponse education) {
+        return """
+                <div class="entry">
+                <h3>%s</h3>
+                <p class="muted">%s</p>
+                </div>
+                """.formatted(text(education.degree()), placeAndTime(
+                education.institution(), education.location(), education.startDate(), education.endDate()));
+    }
+
+    private static String placeAndTime(String name, String location, LocalDate start, LocalDate end) {
+        return text(location == null ? name : name + ", " + location)
+                + " | " + MONTH.format(start) + " - " + (end == null ? "Present" : MONTH.format(end));
     }
 
     private static String project(ProjectResponse project) {
@@ -94,6 +113,13 @@ final class CvTemplate {
     private static String skills(SkillCategoryResponse category) {
         return "<p class=\"skills\"><strong>%s:</strong> %s</p>\n"
                 .formatted(text(category.name()), text(String.join(", ", category.skills())));
+    }
+
+    /** All on one line, because the CV should fit on one page. */
+    private static String languages(List<LanguageResponse> languages) {
+        return languages.isEmpty() ? "" : "<h2>Languages</h2>\n<p>" + languages.stream()
+                .map(language -> text(language.name() + " (" + language.level() + ")"))
+                .collect(Collectors.joining(", ")) + "</p>\n";
     }
 
     /** A web address is shown without "https://www.", so it stays readable on paper. */

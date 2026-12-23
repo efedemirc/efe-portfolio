@@ -147,31 +147,31 @@ h2 {
   overflow-wrap: anywhere;
 }
 
-.contact-profiles {
+.facts {
   margin: 0;
 }
 
-.contact-profiles > div {
+.facts > div {
   display: grid;
   grid-template-columns: 180px 1fr;
   gap: 0 16px;
 }
 
-.contact-profiles > div + div {
+.facts > div + div {
   margin-top: 8px;
 }
 
-.contact-profiles dt {
+.facts dt {
   font-weight: 700;
 }
 
-.contact-profiles dd {
+.facts dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 @media (max-width: 600px) {
-  .contact-profiles > div {
+  .facts > div {
     grid-template-columns: 1fr;
   }
 }

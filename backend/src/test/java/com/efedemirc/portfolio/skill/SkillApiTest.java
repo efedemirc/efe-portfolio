@@ -31,7 +31,7 @@ class SkillApiTest {
 
         assertThat(response).hasStatusOk();
         assertThat(response).bodyJson().extractingPath("$[*].name").asArray().containsExactly(
-                "Languages", "Backend", "Frontend", "Databases", "Machine Learning", "Tools and Testing");
+                "Programming Languages", "Backend", "Frontend", "Databases", "Machine Learning", "Tools and Testing");
         assertThat(response).bodyJson().extractingPath("$[0].skills").asArray()
                 .containsExactly("Java", "TypeScript", "JavaScript", "Python", "SQL");
         assertThat(response).bodyJson().extractingPath("$[3].skills").asArray().containsExactly("PostgreSQL");

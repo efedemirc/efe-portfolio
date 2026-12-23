@@ -61,6 +61,13 @@ class ProjectApiTest {
     }
 
     @Test
+    void theTextsAlsoMakeSenseInTheCv() {
+        assertThat(mvc.get().uri("/api/projects")).bodyJson().extractingPath("$[2].description").asString()
+                .startsWith("My personal portfolio website. Content is stored in PostgreSQL")
+                .endsWith("real database.");
+    }
+
+    @Test
     void isReadOnly() {
         assertThat(mvc.post().uri("/api/projects")).hasStatus(HttpStatus.METHOD_NOT_ALLOWED);
     }

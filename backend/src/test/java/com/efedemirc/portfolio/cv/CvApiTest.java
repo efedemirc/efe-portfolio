@@ -43,7 +43,8 @@ class CvApiTest {
                 .isEqualTo("attachment; filename=\"Efe_Demir_Civelek_CV.pdf\"");
         assertThat(response.getResponse().getHeader(HttpHeaders.CACHE_CONTROL)).isEqualTo("no-cache");
         assertThat(text(response.getResponse().getContentAsByteArray())).contains(
-                "Efe Demir Civelek", "Software Engineering", "Solutiance AG", "Dysarthria Detection from Speech", "Spring Boot, Hibernate/JPA");
+                "Efe Demir Civelek", "University of Europe for Applied Sciences (UE), Potsdam, Germany | Sep 2023 - Sep 2026",
+                "Turkish (Native), English (C1), German (A1)", "Software Engineering", "Solutiance AG", "Dysarthria Detection from Speech", "Spring Boot, Hibernate/JPA");
     }
 
     /** The renderer prints "#" for a character that the font does not have. Adapt this if the content needs a real "#". */

@@ -17,7 +17,7 @@ export default function ContactSection({ profile }: { profile: Profile }) {
         </p>
       )}
       {(githubUrl || linkedinUrl) && (
-        <dl className="contact-profiles">
+        <dl className="facts">
           {githubUrl && <ProfileLink label="GitHub" url={githubUrl} />}
           {linkedinUrl && <ProfileLink label="LinkedIn" url={linkedinUrl} />}
         </dl>
