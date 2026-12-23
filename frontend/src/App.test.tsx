@@ -286,6 +286,26 @@ test('starts with a timeline of education and work', async () => {
   expect(fetchStub.mock.calls.filter(([url]) => url === '/api/experience')).toHaveLength(1)
 })
 
+test('waits for the timeline before it shows the page', async () => {
+  const fetchStub = stubApi({ projects: () => Response.json([project]) })
+  const respond = fetchStub.getMockImplementation()!
+  let answer = () => {}
+  fetchStub.mockImplementation((url) =>
+    url === '/api/education'
+      ? new Promise((resolve) => {
+          answer = () => resolve(Response.json([degree]))
+        })
+      : respond(url),
+  )
+  render(<App />)
+
+  await act(async () => {}) // let the other responses reach the page
+  expect(screen.getByText('Loading…')).toBeVisible()
+
+  answer()
+  expect(await screen.findByRole('heading', { name: 'Test Person' })).toBeVisible()
+})
+
 test('leaves out the timeline when a part of it is missing', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   stubApi({

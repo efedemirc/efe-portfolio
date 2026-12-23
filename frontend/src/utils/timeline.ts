@@ -22,6 +22,8 @@ export interface Timeline {
 }
 
 const MAX_YEARS = 5
+/** Part of the width that a year label needs on a small phone. */
+const YEAR_LABEL_WIDTH = 0.17
 
 export function buildTimeline(jobs: Experience[], education: Education[], today: Date): Timeline | null {
   const sources = [
@@ -88,5 +90,9 @@ function yearsBetween(firstMonth: number, lastMonth: number): Timeline['years'] 
     years.push({ year, start: year * 12 - firstMonth })
   }
   const step = Math.ceil(years.length / MAX_YEARS)
-  return years.filter((_, index) => index % step === 0)
+  const months = lastMonth - firstMonth + 1
+  const labels = years.filter(
+    ({ start }, index) => index % step === 0 && (months - start) / months >= YEAR_LABEL_WIDTH,
+  )
+  return labels.length > 0 ? labels : [{ year: Math.floor(firstMonth / 12), start: 0 }]
 }

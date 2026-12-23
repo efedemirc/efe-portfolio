@@ -76,7 +76,29 @@ test('gives an open job that starts in the future one month', () => {
 test('names at most five years', () => {
   const timeline = buildTimeline([job(1, 'Developer', '2010-01-01', null)], [], today)
 
-  expect(timeline?.years.map(({ year }) => year)).toEqual([2010, 2014, 2018, 2022, 2026])
+  expect(timeline?.years.map(({ year }) => year)).toEqual([2010, 2014, 2018, 2022])
+})
+
+test('leaves out a year that has no room for its label', () => {
+  const timeline = buildTimeline([job(1, 'Developer', '2025-06-01', '2027-01-31')], [], today)
+
+  expect(timeline?.years).toEqual([{ year: 2026, start: 7 }])
+})
+
+test('names the first year when no January has room', () => {
+  const timeline = buildTimeline([job(1, 'Developer', '2026-04-01', '2026-10-31')], [], today)
+
+  expect(timeline?.years).toEqual([{ year: 2026, start: 0 }])
+})
+
+test('puts the label inside from half of the timeline on', () => {
+  const positionFor = (endDate: string) =>
+    buildTimeline([job(1, 'Job', '2024-01-01', endDate)], [degree('2024-01-01', '2025-12-31')], today)?.entries.find(
+      ({ kind }) => kind === 'latest-job',
+    )?.labelPosition
+
+  expect(positionFor('2024-12-31')).toBe('inside') // 12 of 24 months
+  expect(positionFor('2024-11-30')).toBe('after')
 })
 
 test('is empty without entries', () => {
