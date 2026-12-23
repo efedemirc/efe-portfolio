@@ -108,7 +108,8 @@ Visitors only read. These requests need the admin login and a CSRF token:
 | `DELETE /api/admin/{experience,projects,skills}/{id}` | Delete an item for good |
 | `PUT /api/admin/{projects,skills}/order` | Save the order, body `{"ids": [3, 1, 2]}` |
 
-Invalid input is answered with status 400 and a message for each field.
+Invalid values are answered with status 400 and a message for each field. A request that cannot be
+read at all, for example because of broken JSON, gets a 400 without field messages.
 
 ## Secrets
 
