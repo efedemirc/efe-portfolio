@@ -1,29 +1,11 @@
-import { useEffect, useState } from 'react'
 import { fetchExperience, type Experience } from '../api/experience'
+import { useApi } from '../hooks/useApi'
 import { formatMonthYear } from '../utils/dates'
 
-type State =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; jobs: Experience[] }
-
 export default function ExperienceSection() {
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const state = useApi(fetchExperience)
 
-  useEffect(() => {
-    const controller = new AbortController()
-    fetchExperience(controller.signal)
-      .then((jobs) => setState({ status: 'ready', jobs }))
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          console.error(error)
-          setState({ status: 'error' })
-        }
-      })
-    return () => controller.abort()
-  }, [])
-
-  if (state.status === 'loading' || (state.status === 'ready' && state.jobs.length === 0)) {
+  if (state.status === 'loading' || (state.status === 'ready' && state.data.length === 0)) {
     return null
   }
 
@@ -33,7 +15,7 @@ export default function ExperienceSection() {
       {state.status === 'error' ? (
         <p className="muted">Experience could not be loaded.</p>
       ) : (
-        state.jobs.map((job) => <Job key={job.id} job={job} />)
+        state.data.map((job) => <Job key={job.id} job={job} />)
       )}
     </section>
   )
@@ -41,8 +23,8 @@ export default function ExperienceSection() {
 
 function Job({ job }: { job: Experience }) {
   return (
-    <article className="job">
-      <div className="job-header">
+    <article className="entry">
+      <div className="entry-header">
         <h3>{job.jobTitle}</h3>
         <p className="muted">
           {formatMonthYear(job.startDate)} - {job.endDate ? formatMonthYear(job.endDate) : 'Present'}
@@ -52,7 +34,7 @@ function Job({ job }: { job: Experience }) {
         {job.companyName}
         {job.location && `, ${job.location}`}
       </p>
-      <ul>
+      <ul className="highlights">
         {job.highlights.map((highlight) => (
           <li key={highlight}>{highlight}</li>
         ))}

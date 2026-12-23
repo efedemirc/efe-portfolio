@@ -1,5 +1,6 @@
 package com.efedemirc.portfolio.experience;
 
+import com.efedemirc.portfolio.common.TextLines;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -24,14 +25,7 @@ public record ExperienceResponse(
                 experience.getLocation(),
                 experience.getStartDate(),
                 experience.getEndDate(),
-                toHighlights(experience.getJobDescription())
+                TextLines.toList(experience.getJobDescription())
         );
-    }
-
-    static List<String> toHighlights(String description) {
-        return description.lines()
-                .map(String::strip)
-                .filter(line -> !line.isEmpty())
-                .toList();
     }
 }
