@@ -61,8 +61,8 @@ class ProjectApiTest {
     }
 
     @Test
-    void isReadOnly() {
-        assertThat(mvc.post().uri("/api/projects")).hasStatus(HttpStatus.METHOD_NOT_ALLOWED);
+    void isReadOnlyForVisitors() {
+        assertThat(mvc.post().uri("/api/projects")).hasStatus(HttpStatus.UNAUTHORIZED);
     }
 
     private void insert(String title, int sortOrder) {
