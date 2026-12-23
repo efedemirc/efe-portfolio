@@ -139,7 +139,7 @@ test('lists projects in API order with technologies and a GitHub link', async ()
   expect(within(first).getByRole('heading', { name: 'First Project' })).toBeVisible()
   expect(first).toHaveTextContent('What it does')
   expect(within(first).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Java', 'React'])
-  expect(within(first).getByRole('link', { name: 'First Project on GitHub' })).toHaveAttribute(
+  expect(within(first).getByRole('link', { name: 'View on GitHub: First Project' })).toHaveAttribute(
     'href',
     'https://github.com/example/first',
   )
@@ -260,6 +260,62 @@ test('offers the CV next to the name', async () => {
     'href',
     '/api/cv.pdf',
   )
+})
+
+const degree = {
+  id: 1,
+  degree: 'B.Sc. Testing',
+  institution: 'Test University',
+  location: null,
+  startDate: '2023-09-01',
+  endDate: '2026-09-30',
+}
+
+test('starts with a timeline of education and work', async () => {
+  const fetchStub = stubApi({
+    experience: () => Response.json([pastJob]),
+    education: () => Response.json([degree]),
+  })
+  render(<App />)
+
+  const timeline = await screen.findByRole('list', { name: 'Education and work by date' })
+  expect(within(timeline).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    'B.Sc. Testing, Sep 2023 - Sep 2026',
+    'Intern, Old Company, Sep 2025 - Feb 2026',
+  ])
+  expect(fetchStub.mock.calls.filter(([url]) => url === '/api/experience')).toHaveLength(1)
+})
+
+test('waits for the timeline before it shows the page', async () => {
+  const fetchStub = stubApi({ projects: () => Response.json([project]) })
+  const respond = fetchStub.getMockImplementation()!
+  let answer = () => {}
+  fetchStub.mockImplementation((url) =>
+    url === '/api/education'
+      ? new Promise((resolve) => {
+          answer = () => resolve(Response.json([degree]))
+        })
+      : respond(url),
+  )
+  render(<App />)
+
+  await act(async () => {}) // let the other responses reach the page
+  expect(screen.getByText('Loading…')).toBeVisible()
+
+  answer()
+  expect(await screen.findByRole('heading', { name: 'Test Person' })).toBeVisible()
+})
+
+test('leaves out the timeline when a part of it is missing', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  stubApi({
+    experience: () => Response.json([pastJob]),
+    education: () => new Response(null, { status: 500 }),
+  })
+  render(<App />)
+
+  expect(await screen.findByText('Education could not be loaded.')).toBeVisible()
+  expect(screen.queryByRole('list', { name: 'Education and work by date' })).not.toBeInTheDocument()
 })
 
 test('ends with the contact details from the profile', async () => {
