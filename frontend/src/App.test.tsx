@@ -49,6 +49,7 @@ const projectWithoutLink = {
 }
 
 interface Api {
+  profile?: () => Response
   experience?: () => Response
   projects?: () => Response
   skills?: () => Response
@@ -56,9 +57,16 @@ interface Api {
 
 const empty = () => Response.json([])
 
-function stubApi({ experience = empty, projects = empty, skills = empty }: Api) {
+const defaultProfile = () => Response.json(profile)
+
+function stubApi({
+  profile = defaultProfile,
+  experience = empty,
+  projects = empty,
+  skills = empty,
+}: Api) {
   const responses: Record<string, () => Response> = {
-    '/api/profile': () => Response.json(profile),
+    '/api/profile': profile,
     '/api/experience': experience,
     '/api/projects': projects,
     '/api/skills': skills,
@@ -173,4 +181,12 @@ test('keeps the other sections visible when skills fail to load', async () => {
   expect(await screen.findByText('Skills could not be loaded.')).toBeVisible()
   expect(await screen.findByRole('region', { name: 'Projects' })).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Test Person' })).toBeVisible()
+})
+
+test('ends with the contact details from the profile', async () => {
+  stubApi({ profile: () => Response.json({ ...profile, email: 'person@example.com' }) })
+  render(<App />)
+
+  const section = await screen.findByRole('region', { name: 'Contact' })
+  expect(within(section).getByRole('link', { name: 'person@example.com' })).toBeVisible()
 })
