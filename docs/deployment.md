@@ -62,6 +62,21 @@ The second and third line also fetch security updates for PostgreSQL, Caddy, ngi
 this from time to time even without changes of your own. The site is away for a few seconds while the containers are replaced. After a reboot of the server it
 starts by itself.
 
+### Every month by itself
+
+`scripts/update.sh` does the steps above and also makes a backup first, updates the system packages, removes
+old images and restarts the server if an update needs it. To run it on the first day of every month at 4
+(time of the server), once as root:
+
+```bash
+cat > /etc/cron.d/portfolio-update <<'EOF'
+0 4 1 * * root cd /root/efe-portfolio && mkdir -p backups && ./scripts/update.sh >> backups/update.log 2>&1
+EOF
+```
+
+It puts online whatever is in `main`. If the build fails, the old version keeps running. Nobody is notified,
+so look into `backups/update.log` from time to time.
+
 ## Backup
 
 ```bash
