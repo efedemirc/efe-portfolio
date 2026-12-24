@@ -10,6 +10,7 @@ browser ──HTTPS──> Caddy ──> nginx (React build) ──/api──> S
 - Caddy gets the certificate from Let's Encrypt and renews it. Only its ports 80 and 443 are open.
 - The database is in a network of its own that only the backend can reach.
 - There are no default passwords. Without its settings the site does not start.
+- Caddy asks search engines not to list the site (`X-Robots-Tag: noindex`). Who has the link can still open it.
 - Caddy and nginx do not log requests, so no visitor addresses are stored.
 
 ## Before the first start

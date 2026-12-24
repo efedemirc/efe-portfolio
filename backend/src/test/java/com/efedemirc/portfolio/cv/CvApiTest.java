@@ -55,6 +55,12 @@ class CvApiTest {
     }
 
     @Test
+    void doesNotPublishAnEmailAddress() throws IOException {
+        assertThat(text(mvc.get().uri("/api/cv.pdf").exchange().getResponse().getContentAsByteArray()))
+                .doesNotContain("@");
+    }
+
+    @Test
     void thePublishedContentFitsOnOnePage() throws IOException {
         byte[] pdf = mvc.get().uri("/api/cv.pdf").exchange().getResponse().getContentAsByteArray();
 

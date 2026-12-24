@@ -50,6 +50,12 @@ done
 ! grep -qE '^(server|via):' <<<"$headers" || fail "tells which server software it uses"
 ok "sends the security headers"
 
+for path in / /api/cv.pdf; do
+  headers=$(site -o /dev/null -D - "https://$SITE_DOMAIN$path")
+  grep -qi '^x-robots-tag: noindex' <<<"$headers" || fail "search engines may list $path"
+done
+ok "tells search engines not to list the site or the CV"
+
 actuator=$(site "https://$SITE_DOMAIN/actuator/health")
 grep -q '<div id="root">' <<<"$actuator" || fail "/actuator does not end at the page: $actuator"
 ports=$(for id in $(compose ps -q); do docker port "$id"; done | sed 's/.*://' | sort -un | tr '\n' ' ')
