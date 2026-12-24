@@ -27,4 +27,9 @@ class ProfileApiTest {
         assertThat(response).bodyJson().extractingPath("$.linkedinUrl")
                 .isEqualTo("https://www.linkedin.com/in/efe-demir-civelek-774201298/");
     }
+
+    @Test
+    void doesNotPublishAnEmailAddress() {
+        assertThat(mvc.get().uri("/api/profile").exchange()).bodyJson().extractingPath("$.email").isNull();
+    }
 }

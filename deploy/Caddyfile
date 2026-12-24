@@ -18,6 +18,8 @@
 		Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
+		# Search engines should not list the site. A header also covers the CV, a meta tag would not.
+		X-Robots-Tag "noindex, nofollow"
 		-Server
 		-Via
 	}
