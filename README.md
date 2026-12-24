@@ -5,7 +5,7 @@ the content lives in a database, a REST API serves it, and the CV is created as 
 
 **Stack:** Java 21, Spring Boot 4, PostgreSQL, Flyway, React, TypeScript, Vite, Docker, Caddy, GitHub Actions
 
-> The setup for the server is ready, the site is not online yet.
+**Live:** [efedemirc.de](https://efedemirc.de)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/site-dark.png" />
